@@ -1,0 +1,418 @@
+
+databasein kuruluşu table ların oluşturulması ve  değerlerin girilmesi
+
+create database Tarim_Takip_Sistemi;
+go
+
+use Tarim_Takip_Sistemi;
+go
+
+
+create table ciftciler (
+    ciftci_id int primary key identity(1,1),
+    tc_no varchar(11),
+    ad varchar(20),
+    soyad varchar(20),
+    tel_no varchar(15),
+    dogum_tar date,
+    kayit_tar datetime default getdate()
+);
+
+create table iller (
+    plaka_kodu int primary key,
+    il_adi varchar(30)
+);
+
+create table tarlalar (
+    tarla_id int primary key identity(1,1),
+    ciftci_id int,
+    plaka_kodu int,
+    ilce varchar(50),
+    ada_no varchar(20),
+    parsel_no varchar(20),
+    dekar int,
+    foreign key (ciftci_id) references ciftciler(ciftci_id),
+    foreign key (plaka_kodu) references iller(plaka_kodu)
+);
+
+create table urunler (
+    urun_id int primary key identity(1,1),
+    urun_adi varchar(50),
+    tur varchar(30),
+    birim varchar(10)
+);
+
+
+create table ekim_hasat (
+    islem_id int primary key identity(1,1),
+    tarla_id int,
+    urun_id int,
+    ekim_tar date,
+    tahmini_hasat date,
+    gercek_hasat date,
+    durum varchar(20),
+    foreign key (tarla_id) references tarlalar(tarla_id),
+    foreign key (urun_id) references urunler(urun_id)
+);
+
+create table tarim_stok (
+    stok_id int primary key identity(1,1),
+    malzeme_adi varchar(50),
+    tur varchar(50),
+    stok_adet int,
+    birim_fiyat int
+);
+
+create table bakim_islemleri (
+    bakim_id int primary key identity(1,1),
+    ekim_islem_id int,
+    stok_id int,
+    miktar int,
+    islem_tar datetime default getdate(),
+    aciklama varchar(200),
+    foreign key (ekim_islem_id) references ekim_hasat(islem_id),
+    foreign key (stok_id) references tarim_stok(stok_id)
+);
+go
+
+
+create table loglar (
+    log_id int primary key identity(1,1),
+    islem varchar(50),
+    tarih datetime default getdate(),
+    aciklama varchar(255)
+);
+go
+
+
+insert into iller (plaka_kodu, il_adi) values 
+(1, 'adana'), (6, 'ankara'), (34, 'istanbul'), (35, 'izmir'), (42, 'konya'),
+(47,'mardin'), (37,'kastamonu'), (51,'niğde'), (75,'ardahan'), (81,'düzce');
+
+insert into ciftciler (tc_no, ad, soyad, tel_no, dogum_tar) values
+('12345678901', 'eren', 'kozarva', '05321002030', '2005-12-01'),
+('22345678902', 'mehmet', 'demir', '05332003040', '1975-03-10'),
+('32345678903', 'ayşe', 'kara', '05423004050', '1985-08-20'),
+('42345678904', 'fatma', 'çelik', '05445006070', '1990-11-05'),
+('52345678905', 'mustafa', 'öztürk', '05556007080', '1965-01-30'),
+('62345678906', 'hüseyin', 'aydın', '05327008090', '1982-07-14'),
+('72345678907', 'zeynep', 'yıldız', '05358009000', '1995-09-25'),
+('82345678908', 'ali', 'koç', '05419001010', '1970-12-12'),
+('92345678909', 'emine', 'arslan', '05511002020', '1988-04-18'),
+('10345678910', 'kemal', 'polat', '05362003030', '1978-06-22'),
+('11345678911', 'serdar', 'keskin', '05428889977', '1992-02-14'),
+('12345678912', 'hakan', 'ural', '05334445566', '1983-09-09'),
+('13345678913', 'selin', 'bakır', '05551112233', '1996-12-01');
+
+insert into urunler (urun_adi, tur, birim) values
+('buğday', 'tahıl', 'ton'),
+('arpa', 'tahıl', 'ton'),
+('mısır', 'tahıl', 'ton'),
+('pamuk', 'bitki', 'balya'),
+('ayçiçeği', 'bitki', 'ton'),
+('nohut', 'baklagil', 'ton'),
+('mercimek', 'baklagil', 'ton'),
+('domates', 'sebze', 'kasa'),
+('biber', 'sebze', 'kasa'),
+('şeker pancarı', 'bitki', 'ton'),
+('patates', 'sebze', 'çuval'),
+('soğan', 'sebze', 'çuval');
+
+insert into tarlalar (ciftci_id, plaka_kodu, ilce, ada_no, parsel_no, dekar) values
+(1, 34, 'başakşehir', '101', '5', 50),
+(1, 34, 'küçükçekmece', '102', '8', 30),
+(2, 6, 'beylikdüzü', '205', '12', 120),
+(3, 35, 'saray', '301', '3', 15),
+(4, 1, 'ceyhan', '405', '9', 85),
+(5, 42, 'çumra', '500', '1', 60),
+(6, 6, 'haymana', '601', '22', 100),
+(7, 35, 'ödemiş', '702', '4', 20),
+(8, 1, 'seyhan', '808', '7', 45),
+(9, 42, 'ereğli', '901', '10', 75),
+(10, 6, 'gölbaşı', '1001', '6', 40),
+(11, 1, 'yüreğir', '1105', '2', 25),
+(12, 35, 'torbalı', '1203', '14', 55),
+(13, 42, 'tulu', '1301', '9', 90),
+(2, 6, 'sincan', '206', '4', 45);
+
+insert into tarim_stok (malzeme_adi, tur, stok_adet, birim_fiyat) values
+('hayvan gübresi', 'gübre', 5000, 15),
+('hayvan gübresi', 'gübre', 3000, 18),
+('bitki ilacı', 'ilaç', 200, 450),
+('böcek ilacı ', 'ilaç', 150, 600),
+('büyüme ilacı', 'ilaç', 100, 550),
+('hayvan yemi', 'yem', 10000, 5),
+('buğday tohumu', 'tohum', 2000, 12),
+('buğday tohumu', 'tohum', 1000, 35),
+('hayvan gübresi', 'gübre', 1500, 25),
+('bitki gübresi', 'gübre', 500, 120),
+('mazot', 'yakıt', 5000, 42),
+('sulama hortumu', 'ekipman', 500, 3),
+('hayvan gübresi', 'gübre', 2000, 8);
+
+insert into ekim_hasat (tarla_id, urun_id, ekim_tar, tahmini_hasat, durum) values
+(1, 1, '2023-10-15', '2024-06-15', 'hasat ekleniyor'),
+(2, 6, '2023-11-01', '2024-07-01', 'hasat bekleniyor'),
+(3, 1, '2023-10-20', '2024-06-20', 'hasat bekleniyor'),
+(4, 8, '2024-04-01', '2024-08-01', 'ekildi'),
+(5, 4, '2024-05-01', '2024-10-01', 'ekildi'),
+(6, 10, '2024-03-15', '2024-09-15', 'ekildi'),
+(7, 1, '2023-10-10', '2024-06-10', 'hasat edildi'),
+(8, 9, '2024-04-10', '2024-07-30', 'ekildi'),
+(9, 3, '2024-05-05', '2024-09-20', 'ekildi'),
+(10, 2, '2023-11-05', '2024-06-25', 'hasat bekleniyor'),
+(1, 3, '2022-05-01', '2022-09-01', 'hasat edildi'), 
+(11, 4, '2024-04-20', '2024-09-30', 'ekildi'),
+(12, 8, '2024-03-01', '2024-07-15', 'hasat ekleniyor'),
+(13, 11, '2024-02-15', '2024-06-30', 'hasat edildi');
+
+insert into bakim_islemleri (ekim_islem_id, stok_id, miktar, aciklama) values
+(3, 1, 200, 'tarlayı sürdük'),
+(4, 10, 2, 'domatese gübre verdik'),
+(5, 4, 3, 'böcek ilacı sürdük '),
+(6, 1, 150, 'pancarı gübreledik'),
+(7, 7, 500, 'tohumları ektik'),
+(8, 10, 2, 'biberlere vitamin verdik'),
+(9, 1, 120, 'ikinci gübreyi verdik'),
+(10, 5, 4, 'böcek ilacı döktük'),
+(11, 4, 3, 'domuzdan koruduk'),
+(12, 6, 200, 'suladık'),
+(13, 13, 100, 'suladık'),
+(4, 3, 1, 'ilaçladık');
+store procedure lerin oluşturulması
+
+
+
+
+
+
+
+create procedure sistem_ozeti
+as
+begin
+    select 
+        (select count(*) from ciftciler) as toplam_ciftci,
+        (select count(*) from tarlalar) as toplam_tarla,
+        (select sum(dekar) from tarlalar) as toplam_arazi_miktari;
+end;
+go
+
+
+create procedure buyuk_araziler
+    @minimum_donum decimal(10,2)
+as
+begin
+    select * from tarlalar
+    where dekar >= @minimum_donum
+    order by dekar desc; 
+end;
+go
+
+
+create procedure ciftci_arazi_toplami
+    @ciftci_id int
+as
+begin
+    select 
+        c.ad, 
+        c.soyad, 
+        isnull(sum(t.dekar), 0) as toplam_dekar
+    from ciftciler c
+    left join tarlalar t on c.ciftci_id = t.ciftci_id
+    where c.ciftci_id = @ciftci_id
+    group by c.ad, c.soyad;
+end;
+go
+
+create procedure ciftci_ara
+    @arama_metni varchar(50)
+as
+begin
+    select * from ciftciler
+    where ad like '%' + @arama_metni + '%' 
+       or soyad like '%' + @arama_metni + '%';
+end;
+go
+
+create procedure tum_ciftciler
+as
+begin
+    select * from ciftciler;
+end;
+go
+
+
+create procedure il_ekle_basit
+    @plaka int,
+    @isim varchar(30)
+as
+begin
+    insert into iller (plaka_kodu, il_adi)
+    values (@plaka, @isim);
+end;
+go
+
+
+create procedure ciftci_sil_basit
+    @id int
+as
+begin
+    
+    delete from tarlalar where ciftci_id = @id;
+    
+    delete from ciftciler where ciftci_id = @id;
+end;
+go
+
+
+create procedure kac_ciftci_var
+as
+begin
+    select count(*) as toplam_sayi from ciftciler;
+end;
+go
+
+
+create procedure plakaya_gore_tarla
+    @plaka int
+as
+begin
+    select * from tarlalar where plaka_kodu = @plaka;
+end;
+go
+
+create procedure genc_ciftciler
+    @tarih date
+as
+begin
+    select * from ciftciler where dogum_tar > @tarih;
+end;
+go
+
+
+
+
+
+
+
+
+
+
+triggerlar 
+
+
+
+
+
+create trigger trg_ciftci_ekle_log
+on ciftciler
+after insert
+as
+begin
+    
+    insert into loglar (islem, aciklama)
+    values ('sisteme yeni bir çiftçi eklendi');
+end;
+go
+
+
+create trigger trg_ciftci_sil_log
+on ciftciler
+after delete
+as
+begin
+    
+    insert into loglar (islem, aciklama)
+    values ('bir çiftçi kaydı silindi');
+end;
+go
+
+
+create trigger trg_basit_guncelleme_mesaji
+on ciftciler
+after update
+as
+begin
+    print 'kayıt bilgileri güncellendi.';
+end;
+go
+
+
+create trigger trg_isim_soyad_buyut
+on ciftciler
+after insert, update
+as
+begin
+    update ciftciler 
+    set ad = upper(ad),
+        soyad = upper(soyad)
+    where ciftci_id in (select ciftci_id from inserted);
+end;
+go
+
+
+create trigger trg_varsayilan_sehir
+on tarlalar
+after insert
+as
+begin
+    update tarlalar
+    set plaka_kodu = 34
+    where plaka_kodu = 0 and tarla_id in (select tarla_id from inserted);
+end;
+go
+
+create trigger trg_ilce_duzenle
+on tarlalar
+after insert, update
+as
+begin
+
+    update tarlalar
+    set ilce = 'MERKEZ'
+    where ilce is null and tarla_id in (select tarla_id from inserted);
+
+
+    update tarlalar
+    set ilce = upper(ilce)
+    where tarla_id in (select tarla_id from inserted);
+end;
+go
+
+
+create trigger trg_iller_sabittir
+on iller
+after update, delete
+as
+begin
+    rollback transaction;
+    print 'il bilgileri sabittir, değişiklik yapılamaz';
+end;
+go
+
+
+create trigger trg_tarih_degismez
+on ciftciler
+after update
+as
+begin
+
+    if update(kayit_tar)
+    begin
+        rollback transaction;
+        print 'kayıt tarihi sonradan değiştirilemez';
+    end
+end;
+go
+
+
+
+
+
+
+
+
+
+
+
+
